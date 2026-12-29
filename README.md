@@ -1,84 +1,46 @@
 # Terminal Security Agent
 
-An AI-powered terminal assistant using **LangChain’s ShellTool** to perform safe Linux security audits via natural-language queries. Convert queries like "check firewall status" into appropriate shell commands while ensuring system safety via a strict whitelist.
+Terminal Security Agent is being rebuilt as `secagent`, a Linux security audit
+CLI written in Go, with an optional Python AI assistant and an agent skill.
 
----
+## Current status
 
-##  Features
+The Go CLI scaffold supports help and version output. Audit operations, report
+rendering and AI integration are planned. See [the architecture guide](docs/architecture.md)
+for the implementation roadmap.
 
--  **Natural Language Queries**  
-  Ask in plain English—for example, "Which ports are open?" or "Are there any world-writable files?"
+## Run the Go CLI
 
--  **Safe Command Execution**  
-  Executes only vetted, read-only commands such as `ss -tuln`, `ufw status`, `iptables -L`, and `find / -perm -o=w`.
+Install Go 1.22 or newer, then run these commands from the repository root.
 
--  **Whitelist-Based Security**  
-  Prevents destructive or modifying commands by enforcing a strict whitelist for command execution.
-
--  **Clear, Human-Readable Results**  
-  Outputs are summarized back to the user in a clear, non-technical way for easy understanding.
-
----
-
-##  Getting Started
-
-### Prerequisites
-
-- Python 3.9+
-- OpenAI API key  
-- Basic familiarity with running Python in a Unix/Linux environment
-
-### Installation
-
-1. Clone the repository:
-
-   ```bash
-   git clone https://github.com/CrAnish07/Terminal-Security-Agent.git
-   cd Terminal-Security-Agent 
-
-2. Create a `.env` file with your OpenAI or GOOGLE API key:
-   
-   ```bash
-   OPENAI_API_KEY=your_openai_api_key_here
-
-4. Install dependencies:
-
-   ```bash
-   pip install -r requirements.txt
-
-5. Run the assistant:
-
-   ```bash
-   python main.py
-
-## Project Structure
-
-```
-security-audit-assistant/
-├── main.py              # Agent orchestration using LangChain
-├── whitelist.py         # Safe command whitelist definitions
-├── prompts/
-│   └── intro.txt        # System prompt guidelines
-├── utils/
-│   └── validators.py    # Logic to verify command safety
-├── .env                 # Environment variables (not committed)
-├── requirements.txt     # Python dependencies
-└── README.md            # Project overview and usage
+```bash
+go run ./cmd/secagent --help
+go run ./cmd/secagent --version
+go build -o secagent ./cmd/secagent
+./secagent --help
 ```
 
-## Sample Interaction
+The planned `audit` command currently reports that it is not implemented.
 
+## Project layout
+
+```text
+cmd/secagent/                 CLI entry point
+internal/cli/                 Command parsing
+internal/audit/               Linux audit operations (planned)
+internal/executor/            Controlled command execution (planned)
+internal/report/              Report data types
+assistant/                    Original Python assistant
+skills/linux-security-audit/  Agent skill package (planned)
+docs/                         Architecture and documentation
 ```
-$ python main.py
-Terminal Security Agent (type 'exit' to quit)
 
-Ask: Which ports are open?
-Result:
-- Port 22 (SSH) is open.
-- PostgreSQL is listening on localhost only.
-```
+## Original Python assistant
 
+The original assistant is retained during the migration. Its dependencies are
+in `assistant/requirements.txt`, and `python main.py` remains the compatibility
+entry point. It requires a Google API key for Gemini.
 
-   
-
-
+The original assistant uses prefix-based shell validation and is unsafe for
+untrusted input. Avoid running it on systems where unintended commands could
+cause harm. The planned Go audit engine will replace that execution path.
