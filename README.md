@@ -43,4 +43,4 @@ entry point. It requires a Google API key for Gemini.
 
 The original assistant uses prefix-based shell validation and is unsafe for
 untrusted input. Avoid running it on systems where unintended commands could
-cause harm. The planned Go audit engine will replace that execution path.
+cause harm. The Go audit engine is intended to replace that execution path with controlled, predefined audit operations.
