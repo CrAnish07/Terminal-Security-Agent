@@ -12,7 +12,7 @@ import (
 	"github.com/CrAnish07/Terminal-Security-Agent/internal/report"
 )
 
-const version = "0.1.0-dev"
+var version = "0.1.0-dev"
 
 const usage = `Usage: secagent [command]
 

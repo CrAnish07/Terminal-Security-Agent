@@ -1,0 +1,61 @@
+.TH SECAGENT 1 "2026-04-20" "secagent" "User Commands"
+.SH NAME
+secagent \- read-only local security audit
+.SH SYNOPSIS
+.B secagent
+.RI [ command ]
+.br
+.B secagent audit
+.RB [ \-\-scope " scope" ]
+.RB [ \-\-format " format" ]
+.SH DESCRIPTION
+.B secagent
+runs predefined local security checks on Linux and macOS.
+It reports observations and recommendations without changing system settings.
+.SH COMMANDS
+.TP
+.B audit
+Run the selected checks.
+.TP
+.B help
+Show command help.
+.TP
+.B version
+Print the version.
+.SH AUDIT OPTIONS
+.TP
+.BI \-\-scope " scope"
+Select all, listeners, firewall, ssh, permissions or accounts.
+The default is all.
+.TP
+.BI \-\-format " format"
+Select markdown, text or json.
+The default is markdown.
+.SH CHECKS
+The listener check examines TCP and UDP bindings.
+The firewall check queries the macOS Application Firewall or a supported
+Linux firewall manager.
+The SSH check reviews default server configuration.
+Permission checks inspect selected system paths.
+Account checks review local UID assignments.
+.SH EXIT STATUS
+.TP
+.B 0
+All requested checks completed.
+Findings may still be present.
+.TP
+.B 1
+A check failed or was skipped, or output could not be written.
+.TP
+.B 2
+Invalid command or arguments.
+.SH LIMITATIONS
+Results depend on available utilities and process permissions.
+Firewall status does not establish external reachability.
+Connection-specific SSH Match rules and remote account directories are outside
+the scope of the checks.
+.SH EXAMPLES
+.nf
+secagent audit --scope ssh --format json
+secagent audit --format text
+.fi

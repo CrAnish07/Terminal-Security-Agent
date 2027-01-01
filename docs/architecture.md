@@ -1,7 +1,7 @@
 # Architecture
 
-The Go CLI runs predefined, read-only checks. The Python assistant remains
-separate while integration is pending.
+The Go CLI runs predefined, read-only checks. The Python interface invokes it
+with a fixed argument list and consumes JSON reports.
 
 ## Package responsibilities
 
@@ -12,8 +12,9 @@ separate while integration is pending.
 - `internal/executor` runs approved operations with fixed arguments, a timeout
   and bounded output. It invokes system utilities directly without a shell.
 - `internal/report` defines report data and renders JSON and Markdown.
-- `assistant` contains the original Python assistant.
-- `skills/linux-security-audit` is reserved for the agent skill package.
+- `assistant` contains the Python CLI, scope routing, audit client and optional
+  Gemini explanation adapter.
+- `skills/linux-security-audit` contains the agent skill instructions.
 
 ## Listener check
 
@@ -65,8 +66,23 @@ observed severity, and coverage records whether all requested checks completed.
 JSON includes the summary and original check results. Markdown and text render
 the prioritized findings with recommendations.
 
+## Python integration
+
+The Python client validates the scope and invokes the trusted `secagent` binary
+with a fixed argument list, without a shell. It preserves reports from
+incomplete audits and handles process, timeout and JSON errors. Interactive
+requests map to predefined scopes. Optional Gemini explanations require
+`--explain`, which sends the report to the provider. The model has no tools.
+Python tests use mocks and require no API key.
+
+## Linux release packaging
+
+The release builder cross-compiles static Linux amd64 and arm64 binaries with
+version metadata, then packages each with the manual page, skill and installation
+instructions. It writes deterministic tarballs and a SHA-256 manifest. The
+archives are generated in `dist/` and are excluded from Git.
+
 ## Next steps
 
-1. Connect the optional Python assistant to the Go CLI using JSON and retire
-   its prefix-based shell execution path.
-2. Prepare Linux releases, a manual page and the agent skill package.
+1. Exercise all checks on Linux hosts with the relevant system utilities installed.
+2. Establish release signing and distribution when publishing is needed.

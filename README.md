@@ -76,6 +76,30 @@ fields in `/etc/passwd`. On macOS it queries local Directory Services for names
 and UIDs. Password hashes, remote directory accounts and authentication policy
 are outside the scope of this check.
 
+## Linux releases and agent skill
+
+Build versioned Linux tarballs and checksums from the repository root. The
+builder requires Go and Python 3.10 or newer.
+
+```bash
+python3 scripts/build_linux_release.py --version 0.1.0-dev
+(cd dist && sha256sum -c SHA256SUMS)
+```
+
+The default build produces amd64 and arm64 archives in `dist/`. Select one
+architecture with `--arch amd64` or `--arch arm64`. Use `--output DIR` to
+choose another directory. `SOURCE_DATE_EPOCH` controls archive timestamps and
+defaults to zero. Builds use the local Go toolchain and disable module downloads.
+
+Each archive includes the binary, manual page, release instructions and
+`linux-security-audit` skill. Extract it and follow its README for installation.
+The source skill is also available in `skills/linux-security-audit/`. Copy that
+directory into your agent's skills directory to make it available for discovery.
+The skill requires a trusted `secagent` binary on the host being audited.
+
+Release archives are generated locally and ignored by Git. Publishing or signing
+a release is a separate step.
+
 ## Project layout
 
 ```text
@@ -84,19 +108,43 @@ internal/cli/                 Argument parsing
 internal/audit/               Predefined audit checks
 internal/executor/            Fixed-argument utility execution
 internal/report/              Report types and rendering
-assistant/                    Original Python assistant
-skills/linux-security-audit/  Planned agent skill package
+assistant/                    Python audit interface
+skills/linux-security-audit/  Agent skill
 docs/                         Architecture and roadmap
 ```
 
-## Original Python assistant
+## Python assistant
 
-The original assistant is retained during the migration. Its dependencies are
-in `assistant/requirements.txt`, and `python main.py` remains the compatibility
-entry point. It requires a Google API key for Gemini.
+The Python interface runs the built Go CLI with predefined scopes and parses
+its JSON report. Python 3.10 or newer is required. No Python dependencies or
+API key are needed for local audits.
 
-The original assistant uses prefix-based shell validation and is unsafe for
-untrusted input. Avoid running it on systems where unintended commands could
-cause harm. Integration with the Go audit engine is planned.
+```bash
+go build -o secagent ./cmd/secagent
+python3 main.py
+python3 main.py --scope ssh
+python3 main.py --scope permissions --format json
+python3 main.py --scope all --binary ./secagent
+python3 -m unittest discover -s tests -v
+```
+
+With a terminal, the interface accepts requests such as `Check my SSH security`
+or `Run a full audit`. Requests must map to one supported scope. Use `exit` to
+quit. The CLI accepts `all`, `listeners`, `firewall`, `ssh`, `permissions` and
+`accounts`. Rebuild `secagent` after changing the Go code.
+
+### Optional Gemini explanations
+
+```bash
+python3 -m pip install -r requirements.txt
+# Set GOOGLE_API_KEY in your environment or in a repository-root .env file.
+python3 main.py --scope ssh --explain
+```
+
+The `--explain` option sends the audit report to Gemini, including any account
+names and other evidence in the report. Omit it to keep report processing local.
+The model receives the report for explanation and has no command execution tools.
+If explanation fails, the local report is still printed and the command exits
+with status 2.
 
 See [the architecture guide](docs/architecture.md) for the roadmap.
