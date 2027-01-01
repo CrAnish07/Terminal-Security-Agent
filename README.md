@@ -148,3 +148,7 @@ If explanation fails, the local report is still printed and the command exits
 with status 2.
 
 See [the architecture guide](docs/architecture.md) for the roadmap.
+
+## Contributing
+
+See [CONTRIBUTING.md](CONTRIBUTING.md) for setup, tests and pull request guidance.
