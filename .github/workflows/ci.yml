@@ -29,6 +29,11 @@ jobs:
         with:
           python-version: '3.12'
 
+      # Older Go internal links can omit LC_UUID, which newer macOS requires.
+      - name: Use external linking for Go 1.22 on macOS
+        if: runner.os == 'macOS' && matrix.go == '1.22.x'
+        run: echo 'GOFLAGS=-ldflags=-linkmode=external' >> "$GITHUB_ENV"
+
       - name: Check Go formatting
         run: |
           files=$(gofmt -l cmd internal)
