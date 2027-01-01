@@ -68,6 +68,11 @@ files you changed to fix formatting. Tests should use fixtures and mocks where
 possible so they run without API keys, elevated privileges or a particular host
 configuration.
 
+GitHub Actions runs formatting, vetting, Go tests, a CLI build and smoke test,
+and Python tests on Linux and macOS for pushes and pull requests. The Go matrix
+includes the minimum supported version and the latest stable release. CI uses
+Python 3.12 and does not require Gemini credentials.
+
 For changes to release packaging, build archives in a temporary output directory
 and verify the checksums.
 
